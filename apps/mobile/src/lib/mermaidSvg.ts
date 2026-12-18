@@ -24,9 +24,7 @@ export function mermaidSvgForNative(
   const fontFamily = resolve(declared.get("font-family") ?? "sans-serif").replaceAll('"', "'");
   const root = resolve(rootTag.replace(/\sstyle="[^"]*"/, "")).replace(
     />$/,
-    ` font-family="${fontFamily}" font-size="${fontSize}"${
-      options.disableLigatures ? ' font-variant-ligatures="none"' : ""
-    }>`,
+    ` font-family="${fontFamily}" font-size="${fontSize}">`,
   );
   const body = svg
     .slice(rootTag.length)
@@ -36,13 +34,16 @@ export function mermaidSvgForNative(
         .join(""),
     );
   // Attribute values only: a label's text can itself read `var(--…)`.
-  return (
-    root +
-    body.replace(
-      /(\s[\w:-]+=")([^"]*)"/g,
-      (_match, prefix: string, value: string) => `${prefix}${resolve(value)}"`,
-    )
+  const resolved = body.replace(
+    /(\s[\w:-]+=")([^"]*)"/g,
+    (_match, prefix: string, value: string) => `${prefix}${resolve(value)}"`,
   );
+  // react-native-svg's root <svg> forwards only `font` to its content, so the ligature
+  // setting has to sit on a <g> to reach the text.
+  const close = resolved.lastIndexOf("</svg>");
+  return options.disableLigatures && close >= 0
+    ? `${root}<g font-variant-ligatures="none">${resolved.slice(0, close)}</g>${resolved.slice(close)}`
+    : root + resolved;
 }
 
 /** Fills the diagram's viewBox, so an exported image reads on any background. */

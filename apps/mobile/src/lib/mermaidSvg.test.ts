@@ -26,9 +26,16 @@ describe("mermaidSvgForNative", () => {
       /^<svg[^>]* fill="#111111"[^>]* font-family="Helvetica" font-size="16">/,
     );
     expect(native).not.toContain("font-variant-ligatures");
-    expect(
-      mermaidSvgForNative(svg, { "--pele-font": "Helvetica" }, { disableLigatures: true }),
-    ).toMatch(/^<svg[^>]* font-size="16" font-variant-ligatures="none">/);
+    // react-native-svg only hands a <g> font settings to its text; the root tag drops them.
+    const noLigatures = mermaidSvgForNative(
+      svg,
+      { "--pele-font": "Helvetica" },
+      { disableLigatures: true },
+    );
+    expect(noLigatures).toMatch(/^<svg[^>]*><g font-variant-ligatures="none">/);
+    expect(noLigatures).toMatch(/<\/g><\/svg>$/);
+    expect(noLigatures.split("<svg").length).toBe(2);
+    expect(noLigatures.split("<svg")[1]).not.toMatch(/^[^>]* font-variant-ligatures/);
     expect(native).toContain('stroke="#222222"');
     // Colors the theme leaves out keep Pele's fallback, and the corner radius becomes geometry.
     expect(native).toContain('fill="#f3f3f3"');
