@@ -3,7 +3,11 @@
  * nor CSS-only geometry such as `rx` in a style, so both become attributes.
  * `theme` sets `--pele-*` values; the rest keep Pele's fallbacks.
  */
-export function mermaidSvgForNative(svg: string, theme: Readonly<Record<string, string>>): string {
+export function mermaidSvgForNative(
+  svg: string,
+  theme: Readonly<Record<string, string>>,
+  options: { readonly disableLigatures?: boolean } = {},
+): string {
   const rootTag = /^<svg\b[^>]*>/.exec(svg)?.[0];
   if (!rootTag) return svg;
   const declared = styleDeclarations(/\sstyle="([^"]*)"/.exec(rootTag)?.[1] ?? "");
@@ -20,7 +24,9 @@ export function mermaidSvgForNative(svg: string, theme: Readonly<Record<string, 
   const fontFamily = resolve(declared.get("font-family") ?? "sans-serif").replaceAll('"', "'");
   const root = resolve(rootTag.replace(/\sstyle="[^"]*"/, "")).replace(
     />$/,
-    ` font-family="${fontFamily}" font-size="${fontSize}">`,
+    ` font-family="${fontFamily}" font-size="${fontSize}"${
+      options.disableLigatures ? ' font-variant-ligatures="none"' : ""
+    }>`,
   );
   const body = svg
     .slice(rootTag.length)

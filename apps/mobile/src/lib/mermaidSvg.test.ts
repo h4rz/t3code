@@ -25,6 +25,10 @@ describe("mermaidSvgForNative", () => {
     expect(native).toMatch(
       /^<svg[^>]* fill="#111111"[^>]* font-family="Helvetica" font-size="16">/,
     );
+    expect(native).not.toContain("font-variant-ligatures");
+    expect(
+      mermaidSvgForNative(svg, { "--pele-font": "Helvetica" }, { disableLigatures: true }),
+    ).toMatch(/^<svg[^>]* font-size="16" font-variant-ligatures="none">/);
     expect(native).toContain('stroke="#222222"');
     // Colors the theme leaves out keep Pele's fallback, and the corner radius becomes geometry.
     expect(native).toContain('fill="#f3f3f3"');
